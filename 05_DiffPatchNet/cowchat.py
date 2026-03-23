@@ -28,7 +28,7 @@ def parse_cmd(q):
     cmd = line.split()
     if len(cmd) == 0:
         raise RuntimeError(f"No command")
-    elif cmd[0] in ("who", "cows"):
+    elif cmd[0] in ("who", "cows", "quit"):
         if len(cmd) != 1:
             raise RuntimeError(f"Unexpected argument: {cmd[1]}")
     elif cmd[0] == "login":
@@ -60,6 +60,13 @@ async def chat(reader, writer):
                 send = asyncio.create_task(reader.readline())
                 if cmd is None:
                     pass
+                elif cmd[0] == "quit":
+                    if me in client_cows:
+                        available_cows.append(client_cows[me])
+                        client_cows.pop(me)
+                    send.cancel()
+                    receive.cancel()
+                    writer.write("You are logged out.\n".encode())
                 elif cmd[0] == "who":
                     cows = "\n".join(f"{client}: {cow}" for client, cow in client_cows.items())
                     writer.write(f"{cows}\n".encode())
