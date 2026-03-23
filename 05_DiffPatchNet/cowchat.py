@@ -36,6 +36,14 @@ def parse_cmd(q):
             raise RuntimeError(f"An argument was expected")
         elif len(cmd) != 2:
             raise RuntimeError(f"Unexpected argument: {cmd[2]}")
+    elif cmd[0] == "yield":
+        if len(cmd) == 1:
+            raise RuntimeError(f"An argument was expected")
+        cmd = line.split(maxsplit=1)
+    elif cmd[0] == "say":
+        if len(cmd) < 3:
+            raise RuntimeError(f"Two arguments was expected")
+        cmd = line.split(maxsplit=2)
     else:
         raise RuntimeError(f"Unknown command: {cmd[0]}")
     return cmd
@@ -85,6 +93,23 @@ async def chat(reader, writer):
                         client_cows[me] = cow_name
                         available_cows.remove(cow_name)
                         writer.write("You are logged in.\n".encode())
+                elif cmd[0] == "yield":
+                    if me not in client_cows:
+                        writer.write("You are not logged in.\n".encode())
+                    else:
+                        for out in clients.values():
+                            if out is not clients[me]:
+                                await out.put(cowsay(client_cows[me], cmd[1]))
+                elif cmd[0] == "say":
+                    if me not in client_cows:
+                        writer.write("You are not logged in.\n".encode())
+                    elif cmd[1] not in client_cows.values():
+                        writer.write("There is no such user.\n".encode())
+                    else:
+                        receiver = [idx for idx, cow in client_cows.items() if cow == cmd[1]][0]
+                        out = clients[receiver]
+                        if out is not clients[me]:
+                            await out.put(cowsay(client_cows[me], cmd[2]))
             elif q is receive:
                 receive = asyncio.create_task(clients[me].get())
                 writer.write(f"{q.result()}\n".encode())
