@@ -24,3 +24,22 @@ def bullscows(guess: str, riddle: str) -> (int, int):
 
     return bulls, cows
 
+
+def gameplay(ask: callable, inform: callable, words: list[str]) -> int:
+    riddle = random.choice(words)
+
+    n_attempts = 0
+    while True:
+        guess = ask("Введите слово: ", words)
+        try:
+            bulls, cows = bullscows(guess, riddle)
+        except ValueError as e:
+            print(e)
+            continue
+        n_attempts += 1
+        if guess == riddle:
+            break
+        inform("Быки: {}, Коровы: {}", bulls, cows)
+
+    return n_attempts
+
