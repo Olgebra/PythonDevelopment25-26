@@ -1,7 +1,63 @@
 import os
 import cmd
 import shlex
-from cowsay import read_dot_cow, Option, list_cows, make_bubble
+from cowsay import read_dot_cow, Option, list_cows, make_bubble, cowsay as cowsay_
+
+
+def get_cowfile(cow):
+    if cow is not None and len(cow.split(os.sep)) > 1:
+        with open(cow, "r") as f:
+            return read_dot_cow(f)
+
+
+def concat_two_cows(cow1, cow2):
+    lines1 = cow1.split("\n")
+    lines2 = cow2.split("\n")
+    height1 = len(lines1)
+    height2 = len(lines2)
+    width1 = max(map(len, lines1))
+
+    lines = []
+    i = 0
+    j = 0
+    while i < height1 - height2:
+        line1 = lines1[i]
+        lines.append(line1)
+        i += 1
+    while j < height2 - height1:
+        line2 = lines2[j]
+        lines.append(" " * (width1 + 1) + line2)
+        j += 1
+    while i < height1 and j < height2:
+        line1 = lines1[i]
+        line2 = lines2[j]
+        lines.append(line1 + " " * (width1 - len(line1) + 1) + line2)
+        i += 1
+        j += 1
+    return "\n".join(lines)
+
+
+def run(func, args):
+    cow1 = func(
+        message=args["message1"],
+        cow=args["name1"] or "default",
+        eyes=args["eyes1"],
+        tongue=args["tongue1"],
+        cowfile=get_cowfile(args["name1"]),
+    )
+    cow2 = func(
+        message=args["message2"],
+        cow=args["name2"] or "default",
+        eyes=args["eyes2"],
+        tongue=args["tongue2"],
+        cowfile=get_cowfile(args["name2"]),
+    )
+
+    print(concat_two_cows(cow1, cow2))
+
+
+def cowsay(args):
+    run(cowsay_, args)
 
 
 class Dialogue(cmd.Cmd):
@@ -59,6 +115,14 @@ class Dialogue(cmd.Cmd):
     def do_make_bubble(self, arg):
         """Print text in bubble"""
         print(make_bubble(arg))
+
+    def do_cowsay(self, arg):
+        args = self.__get_args(arg)
+        cowsay(args)
+
+    def help_cowsay(self):
+        print(f"Print two talking cows\n"
+              f"Usage: cowsay <message> {self.__help_args()}")
 
 
 if __name__ == "__main__":
