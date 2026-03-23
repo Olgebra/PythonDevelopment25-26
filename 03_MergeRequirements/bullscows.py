@@ -4,6 +4,7 @@ import random
 import argparse
 import urllib
 import validators
+from cowsay import cowsay
 
 
 def bullscows(guess: str, riddle: str) -> (int, int):
@@ -80,7 +81,7 @@ if __name__ == "__main__":
                 return guess
 
     def inform(format_string: str, bulls: int, cows: int) -> None:
-        print(format_string.format(bulls, cows))
+        print(cowsay(format_string.format(bulls, cows)))
 
     n_attempts = gameplay(ask, inform, dct)
     print(n_attempts)
