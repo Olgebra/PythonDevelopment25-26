@@ -72,7 +72,8 @@ if __name__ == "__main__":
 
     def ask(prompt: str, valid: list[str] = None) -> str:
         while True:
-            guess = input(prompt)
+            print(cowsay(prompt))
+            guess = input()
             if len(guess) != int(req_len):
                 print(f"Длина слова должна быть равна {req_len}")
             elif (valid is not None) and (guess not in valid):
