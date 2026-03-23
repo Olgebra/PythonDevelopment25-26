@@ -1,7 +1,7 @@
 import os
 import cmd
 import shlex
-from cowsay import read_dot_cow, Option, list_cows, make_bubble, cowsay as cowsay_
+from cowsay import read_dot_cow, Option, list_cows, make_bubble, cowsay as cowsay_, cowthink as cowthink_
 
 
 def get_cowfile(cow):
@@ -58,6 +58,10 @@ def run(func, args):
 
 def cowsay(args):
     run(cowsay_, args)
+
+
+def cowthink(args):
+    run(cowthink_, args)
 
 
 class Dialogue(cmd.Cmd):
@@ -123,6 +127,14 @@ class Dialogue(cmd.Cmd):
     def help_cowsay(self):
         print(f"Print two talking cows\n"
               f"Usage: cowsay <message> {self.__help_args()}")
+
+    def do_cowthink(self, arg):
+        args = self.__get_args(arg)
+        cowthink(args)
+
+    def help_cowthink(self):
+        print(f"Print two thinking cows\n"
+              f"Usage: cowthink <message> {self.__help_args()}")
 
 
 if __name__ == "__main__":
