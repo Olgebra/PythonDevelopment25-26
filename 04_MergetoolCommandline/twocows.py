@@ -1,7 +1,7 @@
 import os
 import cmd
 import shlex
-from cowsay import read_dot_cow, Option, list_cows
+from cowsay import read_dot_cow, Option, list_cows, make_bubble
 
 
 class Dialogue(cmd.Cmd):
@@ -55,6 +55,10 @@ class Dialogue(cmd.Cmd):
     def do_list_cows(self, arg):
         """Print list of available cows"""
         print("\n".join(list_cows()))
+
+    def do_make_bubble(self, arg):
+        """Print text in bubble"""
+        print(make_bubble(arg))
 
 
 if __name__ == "__main__":
